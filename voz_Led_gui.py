@@ -89,6 +89,11 @@ class ControlVozGUI:
                                                font=ctk.CTkFont(size=14))
         self.indicador_grabacion.pack(pady=10)
         
+        # Indicador de estado de comando
+        self.estado_comando = ctk.CTkLabel(control_frame, text="",
+                                          font=ctk.CTkFont(size=12))
+        self.estado_comando.pack(pady=5)
+        
         # Frame de resultados
         resultados_frame = ctk.CTkFrame(control_frame)
         resultados_frame.pack(fill="both", expand=True, padx=20, pady=20)
@@ -253,6 +258,10 @@ class ControlVozGUI:
         """Actualiza el texto reconocido en la interfaz"""
         self.texto_reconocido.delete("1.0", "end")
         self.texto_reconocido.insert("1.0", texto)
+        
+        # Mostrar confirmación de comando reconocido
+        self.estado_comando.configure(text=f"✅ Comando reconocido: '{texto}'")
+        self.root.after(2000, self.limpiar_estado_comando)  # Limpiar después de 2 segundos
     
     def actualizar_clasificacion(self, resultado):
         """Actualiza el resultado de clasificación en la interfaz"""
@@ -284,17 +293,40 @@ class ControlVozGUI:
             }
             
             if command in comandos:
+                # Mostrar estado de espera
+                self.estado_comando.configure(text="⏳ Ejecutando comando...")
+                
                 try:
                     self.ser.write(f"{command}\n".encode())
                     self.ser.flush()
                     time.sleep(0.1)
+                    
+                    # Mostrar confirmación de acción completada
+                    self.estado_comando.configure(text=f"✅ {comandos[command]}")
                     self.agregar_log(comandos[command])
+                    
+                    # Limpiar estado después de 3 segundos
+                    self.root.after(3000, self.limpiar_estado_comando)
+                    
                 except Exception as e:
+                    self.estado_comando.configure(text="❌ Error ejecutando comando")
                     self.agregar_log(f"Error enviando comando: {e}")
+                    # Limpiar error después de 3 segundos
+                    self.root.after(3000, self.limpiar_estado_comando)
             else:
+                self.estado_comando.configure(text="❌ Comando no reconocido")
                 self.agregar_log(f"Comando no reconocido: {command}")
+                # Limpiar error después de 3 segundos
+                self.root.after(3000, self.limpiar_estado_comando)
         else:
+            self.estado_comando.configure(text=f"⚠️ Confianza insuficiente ({confidence}%)")
             self.agregar_log(f"Confianza insuficiente ({confidence}%) para ejecutar acción")
+            # Limpiar advertencia después de 3 segundos
+            self.root.after(3000, self.limpiar_estado_comando)
+    
+    def limpiar_estado_comando(self):
+        """Limpia el estado del comando"""
+        self.estado_comando.configure(text="")
     
     def agregar_log(self, mensaje):
         """Agrega un mensaje al log"""
