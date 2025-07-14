@@ -70,23 +70,53 @@ def listen_to_microphone():
         print(f"Error con el micrófono: {e}")
         return None
 
-def control_led(command, confidence):
-    """Controla el LED según el comando recibido"""
+def control_actuadores(command, confidence):
+    """Controla los actuadores (LED, bocina, motores) según el comando recibido"""
     if not ser:
         print("Arduino no conectado")
         return
         
     if confidence > 70:
+        # Comandos para LED
         if command == "Enciende_luz":
-            ser.write(b'H')
+            ser.write("Enciende_luz\n".encode())
             ser.flush()
             time.sleep(0.1)
             print("LED ENCENDIDO")
         elif command == "Apaga_luz":
-            ser.write(b'L')
+            ser.write("Apaga_luz\n".encode())
             ser.flush()
             time.sleep(0.1)
             print("LED APAGADO")
+        
+        # Comandos para bocina
+        elif command == "Enciende_bocina":
+            ser.write("Enciende_bocina\n".encode())
+            ser.flush()
+            time.sleep(0.1)
+            print("BOCINA ENCENDIDA")
+        elif command == "Apaga_bocina":
+            ser.write("Apaga_bocina\n".encode())
+            ser.flush()
+            time.sleep(0.1)
+            print("BOCINA APAGADA")
+        
+        # Comandos para motores
+        elif command == "Adelante_motor":
+            ser.write("Adelante_motor\n".encode())
+            ser.flush()
+            time.sleep(0.1)
+            print("MOTORES HACIA ADELANTE")
+        elif command == "Atras_motor":
+            ser.write("Atras_motor\n".encode())
+            ser.flush()
+            time.sleep(0.1)
+            print("MOTORES HACIA ATRÁS")
+        elif command == "Detener_motor":
+            ser.write("Detener_motor\n".encode())
+            ser.flush()
+            time.sleep(0.1)
+            print("MOTORES DETENIDOS")
         else:
             print(f"Comando no reconocido: {command}")
     else:
@@ -94,8 +124,11 @@ def control_led(command, confidence):
 
 def main():
     """Función principal del programa"""
-    print("=== Sistema de Control de LED por Voz ===")
-    print("Comandos disponibles: 'Enciende_luz', 'Apaga_luz'")
+    print("=== Sistema de Control por Voz ===")
+    print("Comandos disponibles:")
+    print("- LED: 'Enciende_luz', 'Apaga_luz'")
+    print("- Bocina: 'Enciende_bocina', 'Apaga_bocina'")
+    print("- Motores: 'Adelante_motor', 'Atras_motor', 'Detener_motor'")
     print("Presiona Ctrl+C para salir")
     
     try:
@@ -112,8 +145,8 @@ def main():
                     confidence = demo.get("confidence", 0)
                     print(f"Resultado: '{label}' con {confidence}% de confianza")
                     
-                    # Controlar el LED
-                    control_led(label, confidence)
+                    # Controlar los actuadores
+                    control_actuadores(label, confidence)
                 else:
                     print("No se pudo obtener una clasificación del modelo.")
             
